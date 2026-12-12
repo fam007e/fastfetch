@@ -1,6 +1,7 @@
 # Unreleased
 
 Bugfixes:
+* Fixed building with kernel headers older than Linux 6.6, where the nouveau GPU detection used UAPI types that did not exist yet. (GPU, Linux)
 * Fixed building on Linux when neither libdrm nor the kernel DRM headers are installed. (#2766, GPU, Linux)
 * Fixed building with dconf enabled but gio disabled (`-DENABLE_GIO=OFF`). (General)
 * Fixed division by zero when calculating disk I/O rates over a sub-millisecond sampling interval. (Top)
@@ -11,6 +12,9 @@ Bugfixes:
 * Fixed duplicate GPU entries on NetBSD when a `/dev/pciN` node cannot be opened. (#2786, GPU, NetBSD)
 * Fixed undefined behavior from loading a `uint32_t` at a misaligned address in base64 encoding. (Base64)
 * Fixed `--gen-config` writing the default `"symbol": "background"` of the Colors module as `"block"` in a full config, which changed the printed colors. (Colors)
+* Fixed building when `utmpx.h` is unavailable. (Users, Linux)
+* Fixed linking with LLD in the `dynamic` and `static` `BINARY_LINK_TYPE` modes, by linking libxcb and libX11 explicitly instead of relying on `--copy-dt-needed-entries`. (CMake)
+* Fixed foot terminal font detection when `font` is written with whitespace around `=` in `foot.ini`, which made the module report the built-in `monospace (8pt)` fallback. (#2801, TerminalFont, Linux)
 
 Features:
 * Added SATA/SAS disk temperature detection on Linux via the `drivetemp` hwmon driver. (PhysicalDisk, Linux)
