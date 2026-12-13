@@ -1,6 +1,7 @@
 # Unreleased
 
 Bugfixes:
+* Fixed format string truncation, padding and substrings counting bytes instead of characters, which cut multi-byte UTF-8 characters in half. (#2795, General)
 * Fixed building with kernel headers older than Linux 6.6, where the nouveau GPU detection used UAPI types that did not exist yet. (GPU, Linux)
 * Fixed building on Linux when neither libdrm nor the kernel DRM headers are installed. (#2766, GPU, Linux)
 * Fixed building with dconf enabled but gio disabled (`-DENABLE_GIO=OFF`). (General)
@@ -19,6 +20,8 @@ Bugfixes:
 Features:
 * Added SATA/SAS disk temperature detection on Linux via the `drivetemp` hwmon driver. (PhysicalDisk, Linux)
 * Added CPU and GPU max frequency and temperature detection on Apple M6. (CPU / GPU, macOS)
+* Added friendly names for virtual disks on Linux, so they are listed by name instead of `dm-0`, `md0` or `zd0`. (PhysicalDisk, Linux)
+    * Device mapper devices take their name from `/sys/block/<dev>/dm/name` (`pve-data`, `cryptroot`), and any virtual disk still unnamed is matched by device number against the device node symlinks in `/dev/mapper`, `/dev/md` and `/dev/zvol` (`data`, `rpool/vm-100-disk-0`).
 
 # 2.72.0
 
