@@ -1,6 +1,21 @@
-# Unreleased
+# 2.73.0
+
+Features:
+* Added the `NPU` module, printing the model, core count and maximum frequency of Neural Processing Units. (NPU)
+* Added the `PowerProfile` module, printing the active OS power profile. (PowerProfile)
+* Added SATA/SAS disk temperature detection on Linux via the `drivetemp` hwmon driver. (PhysicalDisk, Linux)
+* Added CPU and GPU max frequency and temperature detection on Apple M6. (CPU / GPU, macOS)
+* Added friendly names for virtual disks on Linux, so they are listed by name instead of `dm-0`, `md0` or `zd0`. (PhysicalDisk, Linux)
+* Improved the French and Japanese names of several modules. (L10n)
+* Added iOS, iPadOS and tvOS support, for jailbroken devices. (iOS / tvOS)
+* Added NetBSD sh version detection (Shell, NetBSD)
 
 Bugfixes:
+* Fixed a crash when spawning processes on macOS 26 or iOS / tvOS releases before 27 with a binary built against the 27 SDK, where `pipe2` is a weak import and NULL at runtime. (#2750, Processing, macOS / iOS)
+* Fixed the `pipe()` fallback not setting `FD_CLOEXEC` on the pipe descriptors. (Processing)
+* Fixed the pacman package count when `DBPath` or `RootDir` is set through `Include` in `pacman.conf`. (#2827, Packages, Linux)
+* Fixed KDE Plasma version detection picking up a stale session file that belongs to a different major version than the running session. (#2698, DE, Linux)
+* Fixed the `appimage` package count missing AppImages that are installed without a file name extension. They are recognized by the AppImage magic at offset 8 now, which is what the spec requires instead of the extension. (#2809, Packages, Linux)
 * Fixed format string truncation, padding and substrings counting bytes instead of characters, which cut multi-byte UTF-8 characters in half. (#2795, General)
 * Fixed building with kernel headers older than Linux 6.6, where the nouveau GPU detection used UAPI types that did not exist yet. (GPU, Linux)
 * Fixed building on Linux when neither libdrm nor the kernel DRM headers are installed. (#2766, GPU, Linux)
@@ -16,12 +31,30 @@ Bugfixes:
 * Fixed building when `utmpx.h` is unavailable. (Users, Linux)
 * Fixed linking with LLD in the `dynamic` and `static` `BINARY_LINK_TYPE` modes, by linking libxcb and libX11 explicitly instead of relying on `--copy-dt-needed-entries`. (CMake)
 * Fixed foot terminal font detection when `font` is written with whitespace around `=` in `foot.ini`, which made the module report the built-in `monospace (8pt)` fallback. (#2801, TerminalFont, Linux)
-
-Features:
-* Added SATA/SAS disk temperature detection on Linux via the `drivetemp` hwmon driver. (PhysicalDisk, Linux)
-* Added CPU and GPU max frequency and temperature detection on Apple M6. (CPU / GPU, macOS)
-* Added friendly names for virtual disks on Linux, so they are listed by name instead of `dm-0`, `md0` or `zd0`. (PhysicalDisk, Linux)
-    * Device mapper devices take their name from `/sys/block/<dev>/dm/name` (`pve-data`, `cryptroot`), and any virtual disk still unnamed is matched by device number against the device node symlinks in `/dev/mapper`, `/dev/md` and `/dev/zvol` (`data`, `rpool/vm-100-disk-0`).
+* Fixed the `discoverable` and `connectable` fields of a Bluetooth radio being read uninitialized when BlueZ does not report them, e.g. when `bluetoothd` is not running. (BluetoothRadio, Linux)
+* Fixed the preferred resolution and refresh rate read from EDID skipping the preferred timing when its pixel clock is a multiple of 2.56 MHz, e.g. 3840x2160 @ 60 Hz (537.6 MHz) on several LG monitors or 2560x1440 @ 165 Hz (640 MHz) on several MSI monitors. The display name lookup could also mistake such a timing for a name descriptor. (Display)
+* Fixed the interactive config generator saving the small logo as a logo source. (#2758, Logo)
+* Fixed physical memory devices that udev's DMI database lists without a size being reported as `0 B` on Linux. (PhysicalMemory, Linux)
+* Fixed the `Mac mini` model name being reported as `Mac Mini`. (Host, macOS)
+* Fixed false Ubuntu flavor detection when a desktop session runs without the corresponding flavor settings. (#2798, OS, Linux)
+* Fixed a memory leak of connector properties in DRM display detection. (Display, Linux)
+* Fixed the DRM path being corrupted for every GPU after one without `modalias`. (GPU, Linux)
+* Fixed reading an uninitialized D-Bus iterator when a media player's property reply could not be read, a crash on media URLs without `/` (e.g. `spotify:track:...`), and a leaked D-Bus reply. (Media, Linux)
+* Fixed `LANG=C.*` not being recognized when spawning processes. (Processing, Linux)
+* Fixed an out-of-bounds read on an Armbian `PRETTY_NAME` without a version. (OS, Linux)
+* Fixed an unbounded copy of the interface name and unterminated 32-byte SSIDs in ioctl Wi-Fi detection. (Wifi, Linux)
+* Fixed reading past the end of a Guix manifest. (Packages, Linux)
+* Fixed the last Nix package not being counted, and a failed `nix-store` query being cached as 0. (Packages, Linux)
+* Fixed an infinite loop when counting packages if the last directory entry is skipped. (Packages, Windows)
+* Fixed stack buffer overflows when loading libraries from, or listing, long paths. (Windows)
+* Fixed a crash on a module gated on `condition.succeeded` without a `type`. (Config)
+* Fixed `ffThreadJoin` passing an out-of-range `tv_nsec` to `pthread_timedjoin_np`. (General, Unix)
+* Fixed `ffStrbufRemoveS` looping forever on an empty string. (General)
+* Fixed base64 encoding reading one byte past the input. (Base64)
+* Fixed reading past the end of a logo on an incomplete escape sequence or a full name list. (Logo)
+* Fixed fastfetch being killed by SIGPIPE when a server closes the connection, and `Content-Length` values above 4 GiB wrapping round; `Content-Length` is ignored for chunked responses. (Networking)
+* Fixed passing NULL to `%s` when the public IP response has no city or country. (PublicIP)
+* Fixed the Debian package section never being set to `utils`. (CMake)
 
 # 2.72.0
 
@@ -48,7 +81,6 @@ Changes:
 * Redhat Virtio GPUs are now reported as integrated instead of discrete. (GPU, Linux)
 
 Bugfixes:
-* Fixed the interactive config generator saving the small logo as a logo source. (#2758, Logo)
 * Fixed libc version detection on FreeBSD without binutils installed, and on DragonFly BSD. (Libc, FreeBSD / DragonFly)
 * Fixed CPU cache detection failing entirely when any CPU is offline. (#2736, CPUCache, Linux)
 * Fixed the scale factor of rotated monitors on Wayland, e.g. a 1920x1200 monitor rotated by 90 degrees at scale 1 being reported as `@ 1.59x`. (Display, Linux)
